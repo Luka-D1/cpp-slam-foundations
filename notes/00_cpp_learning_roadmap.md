@@ -25,8 +25,8 @@
 | 07 | map、set 与 unordered_map | `sensor_registry_demo` | ✅ 已完成 |
 | 08 | STL 算法、lambda 与函数对象 | `measurement_filter_demo` | ✅ 已完成 |
 | 09 | 函数重载、默认参数、内联与回调 | `processing_pipeline_demo` | ✅ 已完成 |
-| 10 | 运算符重载与自定义数值类型 | `vector2_demo` | 🚧 进行中 |
-| 11 | 模板、auto、decltype、enum class 与 constexpr | `typed_measurement_demo` | ⬜ 未开始 |
+| 10 | 运算符重载与自定义数值类型 | `vector2_demo` | ✅ 已完成 |
+| 11 | 模板、auto、decltype、enum class 与 constexpr | `typed_measurement_demo` | 🚧 进行中 |
 | 12 | 异常、错误处理、optional 与 variant | `measurement_validation_demo` | ⬜ 未开始 |
 | 13 | 文件流、时间处理与传感器日志解析 | `sensor_log_reader` | ⬜ 未开始 |
 | 14 | 头文件、源文件、命名空间、编译链接与 CMake | `sensor_core` 静态库 | ⬜ 未开始 |
@@ -105,7 +105,7 @@
 - 实验：实现简化的 `Vector2`，支持加法、标量乘法和输出；
 - 验收：运算符语义自然，不滥用重载；
 - 翁恺课程：30～33节。
-- 开始学习时读[第 10 课讲义与四个实验](10_operator_overloading_vector2.md)。
+- 复习见[第 10 课讲义与四个实验](10_operator_overloading_vector2.md)。
 
 ### 11 模板与常用现代 C++ 类型机制
 
@@ -113,6 +113,7 @@
 - 实验：实现带单位或类型标签的 `Measurement<T>`；
 - 验收：能够阅读常见模板报错，并避免不必要的复杂元编程；
 - 翁恺课程：34、35节，现代关键字使用补充材料。
+- 开始学习时读[第 11 课讲义与四个实验](11_templates_typed_measurement.md)。
 
 ### 12 异常与显式错误处理
 
