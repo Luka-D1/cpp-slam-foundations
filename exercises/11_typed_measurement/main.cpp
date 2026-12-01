@@ -107,10 +107,40 @@ void demoTypeDeduction() {
   std::cout << "原始读数=" << stored_residual_m << " m\n";
 
   // TODO 3 用 auto 建立副本，用 const auto & 建立只读引用。
+  auto copy = stored_residual_m ; 
+  const auto& view = stored_residual_m;
+
   // 将副本改成 2.50，打印副本和引用。用 static_assert 核对讲义中的四个类型。
+  copy = 2.50 ;
+  std::cout << "After revise: copy = " << copy << '\n';
+  std::cout << "After revise: view = " << view << '\n'; 
+
+  static_assert(
+    std::is_same_v<decltype(copy), double>
+  );
+
+  static_assert(
+    std::is_same_v<decltype(view), const double&>
+  );
+
+  static_assert(
+    std::is_same_v<decltype(stored_residual_m), const double>
+  );
+
+  static_assert(
+    std::is_same_v<decltype((stored_residual_m)), const double&>
+  );
+
+
+
 }
 
 // TODO 4A 在这里定义 constexpr double metersToCentimeters(double meters)。
+constexpr double metersToCentimeters(double meters){
+    return meters * 100.0 ;
+}
+
+
 
 void demoEnumAndConstexpr() {
   std::cout << "\n=== 实验 4 单位标签与 constexpr 换算 ===\n";
@@ -119,6 +149,21 @@ void demoEnumAndConstexpr() {
 
   // TODO 4B 在 static_assert 中核对 1.25 m -> 125.0 cm。
   // 用 unit == Unit::Meter 判断是否换算。再用 Unit::Count 核对跳过分支。
+  
+  Measurement<double> test{
+    125, 1.25, Unit::Count
+  };
+  if (test.unit == Unit::Meter)
+  {
+    auto res = metersToCentimeters (test.value);
+    std::cout << "After change: res= " << res << '\n';
+  } else{
+    std::cout << "Pass metersToCentimeters." << '\n';
+  };
+
+  static_assert(
+    metersToCentimeters(1.25) == 125.0
+  );
 }
 
 int main() {
