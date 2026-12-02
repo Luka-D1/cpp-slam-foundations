@@ -17,3 +17,4 @@ add_subdirectory(exercises/08_measurement_filter) # 读取第08次练习
 add_subdirectory(exercises/09_processing_pipeline) # 读取第09次练习
 add_subdirectory(exercises/10_vector2) # 读取第10次练习
 add_subdirectory(exercises/11_typed_measurement) # 读取第11次练习
+add_subdirectory(exercises/12_measurement_validation) # 读取第12次练习
