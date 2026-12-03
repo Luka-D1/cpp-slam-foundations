@@ -9,19 +9,26 @@
 #include <vector>
 
 constexpr std::size_t kExpectedColumns = 3;
+//constexpr 用于声明一个编译期常量
+//std::size_t 无符号整数类型
+//kExpectedColumns 预期的数据列数 k是一种工程命名风格 用来提醒阅读者这是一个常量
+//所以这行代码还是比较清晰的 就相当于定义了一个可以在编译期读取的无量纲对象
 
-struct RawMeasurement {
+
+
+struct RawMeasurement { //RawMeasurement 原始观测
   int line_number;
-  std::int64_t timestamp_ms;
-  std::vector<double> columns;
+  std::int64_t timestamp_ms;  //精确具有64宽度的有符号整数类型 此处通过<cstdint>获得
+  std::vector<double> columns; //
 };
 
-struct ValidMeasurement {
+struct ValidMeasurement { //Validmeasurement 合法观测
   std::int64_t timestamp_ms;
   std::array<double, kExpectedColumns> acceleration_mps2;
 };
 
 enum class ValidationStatus { Ok, InvalidTimestamp, WrongColumnCount };
+//ValidationStatus 校验状态
 
 struct ValidationError {
   ValidationStatus status;
@@ -39,7 +46,8 @@ const std::array<RawMeasurement, 6> kExampleRows{{
     {7, 120, {0.10, 0.20, 9.80, 1.00}},
 }};
 
-const char *statusLabel(ValidationStatus status) {
+const char *statusLabel(ValidationStatus status)  //const char* 函数返回指向只读字符的指针
+{
   switch (status) {
   case ValidationStatus::Ok:
     return "ok";
@@ -53,31 +61,84 @@ const char *statusLabel(ValidationStatus status) {
 
 void printMeasurement(const ValidMeasurement &measurement) {
   const auto &[ax, ay, az] = measurement.acceleration_mps2;
+  //这一行是结构化绑定 将一个具有多个元素的对象拆分为多个名称
+  //可以近似理解为：const auto& ax = measurement.acceleration_mps2[0]
+  //               const auto& ay = measurement.acceleration_mps2[1]
+
+
+
   std::cout << "timestamp=" << measurement.timestamp_ms << " ms, a=(" << ax
             << ", " << ay << ", " << az << ") m/s^2\n";
 }
 
 // TODO 1A 在这里定义 ValidationStatus validateStatus(const RawMeasurement &row)。
 // 按时间戳、列数的顺序校验，只返回第一个错误或 Ok。
+ValidationStatus validateStatus (const RawMeasurement &row)
+{
+  if ( row.timestamp_ms < 0) {return ValidationStatus::InvalidTimestamp;
+  } else if ( row.columns.size() != kExpectedColumns ) {
+    return ValidationStatus::WrongColumnCount; 
+  } else {return ValidationStatus::Ok; }
+}
+
 
 void demoReturnStatus() {
   std::cout << "\n=== 实验 1 返回状态 ===\n";
+  int accepted = 0;
+  int rejected = 0 ;
   for (const auto &row : kExampleRows) {
     std::cout << "line " << row.line_number << ", timestamp=" << row.timestamp_ms
               << " ms, columns=" << row.columns.size() << '\n';
     // TODO 1B 调用 validateStatus，用 statusLabel 打印每行状态。
+
+    const auto status = validateStatus (row);
+    if ( status == ValidationStatus::Ok ) { accepted ++ ;
+    } else { rejected ++ ;} 
+    std::cout << statusLabel (status) << '\n';
   }
   // TODO 1C 统计通过和拒绝的行数，核对后续行仍被处理。
-  std::cout << "待完成：逐行打印状态并汇总。\n";
+  std::cout << "统计通过的数据有：" << accepted << "条\n" ; 
+  std::cout << "统计未通过的数据有：" << rejected << "条\n" ; 
 }
 
 // TODO 2A 在这里定义 ValidMeasurement makeMeasurement(const RawMeasurement &row)
 // 和 std::optional<ValidMeasurement> tryMeasurement(const RawMeasurement &row)。
 // 先调用 validateStatus。通过后才可取三轴数据，失败则返回 std::nullopt。
+ValidMeasurement makeMeasurement (const RawMeasurement &row){
+  ValidMeasurement measurement{};
+  measurement.timestamp_ms = row.timestamp_ms;
+  
+  for (std::size_t i = 0; i < kExpectedColumns ; ++i ){
+    measurement.acceleration_mps2[i] = row.columns[i];
+  }
+
+  return measurement;
+}
+
+std::optional<ValidMeasurement>
+tryMeasurement(const RawMeasurement& row){
+  const auto status = validateStatus(row);
+  if (status != ValidationStatus::Ok) {
+    return std::nullopt;
+  } else { return makeMeasurement(row); }
+
+
+}
+
+
+
+
+
 
 void demoOptional() {
   std::cout << "\n=== 实验 2 optional 表示有值或无值 ===\n";
   // TODO 2B 遍历 kExampleRows。判断结果有值后再解引用，用 printMeasurement 打印。
+  for ( const auto& row : kExampleRows){
+    const auto res = tryMeasurement(row);
+    if (res.has_value()) { printMeasurement(*res);}
+    else { std::cout << "line " << row.line_number << ": no valid measurement" << '\n';}
+  }
+
   std::cout << "待完成：打印有值的观测，跳过空结果。\n";
 }
 
@@ -93,7 +154,7 @@ void demoVariant() {
 
 class ScopeTrace {
 public:
-  explicit ScopeTrace(const char *name) : name_(name) {
+  explicit ScopeTrace(const char *name) : name_(name) {  //explicit防止构造函数被用于隐式类型转换
     std::cout << "enter " << name_ << '\n';
   }
 
